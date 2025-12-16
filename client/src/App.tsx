@@ -4,13 +4,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import LavalinkGuide from "@/pages/lavalink-setup";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      {/* Route to the Lavalink Guide as the main page for this deliverable */}
+      <Route path="/" component={LavalinkGuide} />
       <Route component={NotFound} />
     </Switch>
   );
