@@ -29,13 +29,18 @@ Configure these in your Pterodactyl "Startup" variables tab or environment setti
 |----------|---------|-------------|
 | `SERVER_PORT` | 2333 | The port Lavalink will listen on. |
 | `LAVALINK_PASSWORD` | youshallnotpass | The password for the Lavalink server. |
+| `SPOTIFY_CLIENT_ID` | (empty) | Your Spotify Client ID (for Spotify support). |
+| `SPOTIFY_CLIENT_SECRET` | (empty) | Your Spotify Client Secret (for Spotify support). |
 
 ## How it Works
 
 1. **Auto-Download**: On first boot, the script checks for `Lavalink.jar`. If missing, it downloads the latest stable release from GitHub.
 2. **Auto-Config**: It checks for `application.yml`. If missing, it generates one using your Environment Variables (`SERVER_PORT`, `LAVALINK_PASSWORD`).
-3. **Memory Optimization**: It launches Java with `-Xmx512M` to ensure it fits within small containers.
-4. **Process Handover**: It uses `os.execvp` to replace the Python process with Java, saving RAM (no double overhead).
+3. **Plugins (LavaSrc)**: The configuration automatically includes the `LavaSrc` plugin, which enables **Spotify**, **Apple Music**, and **Deezer** support.
+   - For **Spotify**, provide the `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` env vars.
+   - For **Apple Music**, it works out of the box for most tracks by bridging to YouTube.
+4. **Memory Optimization**: It launches Java with `-Xmx512M` to ensure it fits within small containers.
+5. **Process Handover**: It uses `os.execvp` to replace the Python process with Java, saving RAM (no double overhead).
 
 ## Connecting a Discord Bot
 

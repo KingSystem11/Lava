@@ -18,7 +18,9 @@ CONFIG_TEMPLATE = """server:
     enabled: false # HTTP2 can cause issues with some proxies
 
 lavalink:
-  plugins: []
+  plugins:
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.0.0"
+      repository: "https://maven.lavalink.dev/releases"
   server:
     password: "{{PASSWORD}}"
     sources:
@@ -51,21 +53,41 @@ lavalink:
     youtubeSearchEnabled: true
     soundcloudSearchEnabled: true
     gc-warnings: true
-    #ratelimit:
-      #ipBlocks: ["1.0.0.0/8", "..."] # list of ip blocks
-      #excludedIps: ["...", "..."] # ips which should be explicit excluded from usage by lavalink
-      #strategy: "RotateOnBan" # RotateOnBan | LoadBalance | NanoSwitch | RotatingNanoSwitch
-      #searchTriggersFail: true # Whether a search 429 should trigger marking the ip as failing
-      #retryLimit: -1 # -1 = use default lavalink values | 0 = infinity | >0 = retry will happen this numbers times
+
+plugins:
+  lavasrc:
+    providers: # Custom providers for cleaner URL parsing
+      - "ytsearch:\"%ISRC%\"" # Will be ignored if track does not have an ISRC. See https://en.wikipedia.org/wiki/International_Standard_Recording_Code
+      - "ytsearch:%QUERY%" # Will be used if track has no ISRC or no track could be found for the ISRC
+      #  - "scsearch:%QUERY%" # SoundCloud search provider
+      #  - "spsearch:%QUERY%" # Spotify search provider
+    sources:
+      spotify: true # Enable Spotify source
+      applemusic: true # Enable Apple Music source
+      deezer: false
+      yandexmusic: false
+      flowerytts: false
+      youtube: true
+    spotify:
+      clientId: "{{SPOTIFY_CLIENT_ID}}"
+      clientSecret: "{{SPOTIFY_CLIENT_SECRET}}"
+      countryCode: "US" # the country code you want to use for filtering the artists top tracks and language. ISO 3166-1 alpha-2
+      playlistLoadLimit: 6 # The number of pages to load for playlists.
+      albumLoadLimit: 6 # The number of pages to load for albums.
+    applemusic:
+      countryCode: "US" # the country code you want to use for filtering the artists top tracks and language. ISO 3166-1 alpha-2
+      mediaAPIToken: "" # apple music media api token
+      # or
+      keyID: ""
+      teamID: ""
+      musicKitKey: ""
+      playlistLoadLimit: 6 # The number of pages to load for playlists.
+      albumLoadLimit: 6 # The number of pages to load for albums.
 
 metrics:
   prometheus:
     enabled: false
     endpoint: /metrics
-
-sentry:
-  dsn: ""
-  environment: ""
 
 logging:
   file:
@@ -124,8 +146,13 @@ def generate_config():
     # Get config from Environment or Defaults
     port = os.environ.get("SERVER_PORT", "2333")
     password = os.environ.get("LAVALINK_PASSWORD", "youshallnotpass")
+    spotify_client_id = os.environ.get("SPOTIFY_CLIENT_ID", "")
+    spotify_client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET", "")
     
-    config_content = CONFIG_TEMPLATE.replace("{{PORT}}", port).replace("{{PASSWORD}}", password)
+    config_content = CONFIG_TEMPLATE.replace("{{PORT}}", port) \
+                                    .replace("{{PASSWORD}}", password) \
+                                    .replace("{{SPOTIFY_CLIENT_ID}}", spotify_client_id) \
+                                    .replace("{{SPOTIFY_CLIENT_SECRET}}", spotify_client_secret)
     
     with open(CONFIG_FILE, "w") as f:
         f.write(config_content)
